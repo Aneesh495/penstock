@@ -35,6 +35,7 @@ TEST_RUNNER = $(BIN_DIR)/test_runner
 BENCH_SPARSE = $(BIN_DIR)/bench_sparse
 BENCH_MOC = $(BIN_DIR)/bench_moc
 PENSTOCK_CLI = $(BIN_DIR)/penstock
+PENSTOCK_CLI_SRC = python/penstock/cli_stub.c
 
 .PHONY: all clean test demo verify bench count-lines format check-style
 
@@ -52,9 +53,9 @@ $(SHARED_LIB): $(OBJS)
 	@mkdir -p $(LIB_DIR)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
 
-$(PENSTOCK_CLI): $(STATIC_LIB)
+$(PENSTOCK_CLI): $(PENSTOCK_CLI_SRC) include/penstock.h include/penstock_runtime.h $(STATIC_LIB)
 	@mkdir -p $(BIN_DIR)
-	$(CC) $(CFLAGS) -o $@ python/penstock/cli_stub.c $(STATIC_LIB) -lm
+	$(CC) $(CFLAGS) -o $@ $(PENSTOCK_CLI_SRC) $(STATIC_LIB) -lm
 
 $(TEST_RUNNER): tests/test_runner.c $(STATIC_LIB)
 	@mkdir -p $(BIN_DIR)
