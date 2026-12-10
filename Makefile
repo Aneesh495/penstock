@@ -3,7 +3,8 @@
 
 CC ?= clang
 CFLAGS ?= -O3 -Wall -Wextra -pedantic -std=c99 -fPIC -Iinclude
-LDFLAGS ?= -shared -lm
+LDFLAGS ?=
+LDLIBS ?= -lm
 AR ?= ar
 ARFLAGS ?= rcs
 
@@ -27,9 +28,11 @@ OBJS = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS))
 DEPS = $(OBJS:.o=.d)
 
 STATIC_LIB = $(LIB_DIR)/libpenstock.a
-SHARED_LIB = $(LIB_DIR)/libpenstock.dylib
-ifeq ($(shell uname -s),Linux)
-    SHARED_LIB = $(LIB_DIR)/libpenstock.so
+SHARED_LIB = $(LIB_DIR)/libpenstock.so
+SHARED_FLAGS = -shared
+ifeq ($(shell uname -s),Darwin)
+    SHARED_LIB = $(LIB_DIR)/libpenstock.dylib
+    SHARED_FLAGS = -dynamiclib
 endif
 
 TEST_RUNNER = $(BIN_DIR)/test_runner
@@ -54,7 +57,7 @@ $(STATIC_LIB): $(OBJS)
 
 $(SHARED_LIB): $(OBJS)
 	@mkdir -p $(LIB_DIR)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
+	$(CC) $(CFLAGS) $(LDFLAGS) $(SHARED_FLAGS) -o $@ $^ $(LDLIBS)
 
 $(PENSTOCK_CLI): $(PENSTOCK_CLI_SRC) include/penstock.h include/penstock_runtime.h $(STATIC_LIB)
 	@mkdir -p $(BIN_DIR)
