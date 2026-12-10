@@ -24,6 +24,7 @@ NATIVE_SRCS = native/sparse_solver.c \
 
 SRCS = $(RUNTIME_SRCS) $(NATIVE_SRCS)
 OBJS = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS))
+DEPS = $(OBJS:.o=.d)
 
 STATIC_LIB = $(LIB_DIR)/libpenstock.a
 SHARED_LIB = $(LIB_DIR)/libpenstock.dylib
@@ -43,7 +44,9 @@ all: $(STATIC_LIB) $(SHARED_LIB) $(PENSTOCK_CLI) $(TEST_RUNNER)
 
 $(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+
+-include $(DEPS)
 
 $(STATIC_LIB): $(OBJS)
 	@mkdir -p $(LIB_DIR)
@@ -57,15 +60,15 @@ $(PENSTOCK_CLI): $(PENSTOCK_CLI_SRC) include/penstock.h include/penstock_runtime
 	@mkdir -p $(BIN_DIR)
 	$(CC) $(CFLAGS) -o $@ $(PENSTOCK_CLI_SRC) $(STATIC_LIB) -lm
 
-$(TEST_RUNNER): tests/test_runner.c $(STATIC_LIB)
+$(TEST_RUNNER): tests/test_runner.c $(wildcard include/*.h) $(STATIC_LIB)
 	@mkdir -p $(BIN_DIR)
 	$(CC) $(CFLAGS) -Iinclude -o $@ tests/test_runner.c $(STATIC_LIB) -lm
 
-$(BENCH_SPARSE): benchmarks/bench_sparse_solve.c $(STATIC_LIB)
+$(BENCH_SPARSE): benchmarks/bench_sparse_solve.c $(wildcard include/*.h) $(STATIC_LIB)
 	@mkdir -p $(BIN_DIR)
 	$(CC) $(CFLAGS) -Iinclude -o $@ benchmarks/bench_sparse_solve.c $(STATIC_LIB) -lm
 
-$(BENCH_MOC): benchmarks/bench_moc_grid.c $(STATIC_LIB)
+$(BENCH_MOC): benchmarks/bench_moc_grid.c $(wildcard include/*.h) $(STATIC_LIB)
 	@mkdir -p $(BIN_DIR)
 	$(CC) $(CFLAGS) -Iinclude -o $@ benchmarks/bench_moc_grid.c $(STATIC_LIB) -lm
 
