@@ -14,6 +14,4 @@ Run pre-configured hydraulic demonstrations:
     python3 python/penstock/cli.py demo --scenario dma-leak
 
 ### `solve`
-Perform steady-state network balance:
-
-    python3 python/penstock/cli.py solve --network examples/two_reservoir_gravity.inp
+Steady-state solving is not implemented in the Python CLI. The command returns exit status 2 with an explanation rather than reporting success without solving the network.
