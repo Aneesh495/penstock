@@ -20,11 +20,13 @@ def main():
     demo_p.add_argument("--scenario", choices=["water-hammer", "dma-leak"], default="water-hammer")
     demo_p.add_argument("--surge-protection", action="store_true", default=True)
     
-    # solve command
-    solve_p = subparsers.add_parser("solve", help="Solve steady-state network")
+    # Recognize the documented command, but never report a solve that did not happen.
+    solve_p = subparsers.add_parser("solve", help="Steady-state solving (not implemented in this CLI)")
     solve_p.add_argument("--network", type=str, required=False)
     
     args = parser.parse_args()
+    if args.subcommand == "solve":
+        parser.exit(2, "penstock: solve is not implemented in this CLI; run --help for available commands.\n")
     
     bindings = PenstockBindings()
     runner = SimulationRunner(bindings)
