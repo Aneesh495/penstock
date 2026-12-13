@@ -12,6 +12,21 @@ class TestCLIWorkflows(unittest.TestCase):
         self.assertIn("PROTECTED: AIR VESSEL DAMPING", res.stdout)
         self.assertIn("UNPROTECTED: WATER HAMMER OVERPRESSURE", res.stdout)
 
+    def test_cli_surge_flags_select_only_the_requested_trace(self):
+        repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        base = [sys.executable, "python/penstock/cli.py", "demo", "--scenario", "water-hammer"]
+        for flag, expected, omitted in (
+            ("--surge-protection", "PROTECTED: AIR VESSEL DAMPING", "UNPROTECTED: WATER HAMMER OVERPRESSURE"),
+            ("--no-surge-protection", "UNPROTECTED: WATER HAMMER OVERPRESSURE", "PROTECTED: AIR VESSEL DAMPING"),
+        ):
+            with self.subTest(flag=flag):
+                result = subprocess.run(base + [flag], cwd=repo_dir, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(expected, result.stdout)
+                # Match the plot heading, not the shared PROTECTED substring.
+                headings = [line.strip() for line in result.stdout.splitlines()]
+                self.assertNotIn(omitted, headings)
+
     def test_cli_solve_never_reports_success_without_solving(self):
         repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
         cmd = [sys.executable, "python/penstock/cli.py", "solve",
