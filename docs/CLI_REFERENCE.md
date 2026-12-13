@@ -7,8 +7,12 @@ Penstock provides both a native C executable (`bin/penstock`) and an interactive
 ### `demo`
 Run pre-configured hydraulic demonstrations:
 
-    # Water hammer valve trip comparison
+    # Compare both illustrative pressure traces
     python3 python/penstock/cli.py demo --scenario water-hammer
+
+    # Show only one of the water hammer traces
+    python3 python/penstock/cli.py demo --scenario water-hammer --surge-protection
+    python3 python/penstock/cli.py demo --scenario water-hammer --no-surge-protection
 
     # Acoustic DMA leak localization
     python3 python/penstock/cli.py demo --scenario dma-leak

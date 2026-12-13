@@ -18,7 +18,10 @@ def main():
     # demo command
     demo_p = subparsers.add_parser("demo", help="Run interactive demonstration")
     demo_p.add_argument("--scenario", choices=["water-hammer", "dma-leak"], default="water-hammer")
-    demo_p.add_argument("--surge-protection", action="store_true", default=True)
+    demo_p.add_argument(
+        "--surge-protection", action=argparse.BooleanOptionalAction, default=None,
+        help="Show only the protected or unprotected water-hammer trace; default compares both",
+    )
     
     # Recognize the documented command, but never report a solve that did not happen.
     solve_p = subparsers.add_parser("solve", help="Steady-state solving (not implemented in this CLI)")
@@ -37,16 +40,18 @@ def main():
             print("      PENSTOCK WATER HAMMER TRANSIENT & SURGE DEMONSTRATION     ")
             print("================================================================")
             print("Simulating rapid valve closure (Tc = 1.0 s) in 1000m transmission main...")
-            print("Condition: Centrifugal pump trip with downstream air vessel protection.\n")
-            
-            trace_protected = runner.run_water_hammer_demo(with_surge_tank=True)
-            print(render_ascii_oscilloscope(trace_protected, title="PROTECTED: AIR VESSEL DAMPING"))
-            print(f"Max Pressure Head: {max(trace_protected):.1f} m | Min Pressure Head: {min(trace_protected):.1f} m\n")
-            
-            trace_unprotected = runner.run_water_hammer_demo(with_surge_tank=False)
-            print(render_ascii_oscilloscope(trace_unprotected, title="UNPROTECTED: WATER HAMMER OVERPRESSURE"))
-            print(f"Max Pressure Head: {max(trace_unprotected):.1f} m (BURST RISK!) | Min: {min(trace_unprotected):.1f} m (CAVITATION!)\n")
-            
+            print("Scenario: Pressure traces with and without an air vessel.\n")
+
+            if args.surge_protection is not False:
+                trace = runner.run_water_hammer_demo(with_surge_tank=True)
+                print(render_ascii_oscilloscope(trace, title="PROTECTED: AIR VESSEL DAMPING"))
+                print(f"Max Pressure Head: {max(trace):.1f} m | Min Pressure Head: {min(trace):.1f} m\n")
+
+            if args.surge_protection is not True:
+                trace = runner.run_water_hammer_demo(with_surge_tank=False)
+                print(render_ascii_oscilloscope(trace, title="UNPROTECTED: WATER HAMMER OVERPRESSURE"))
+                print(f"Max Pressure Head: {max(trace):.1f} m (BURST RISK!) | Min: {min(trace):.1f} m (CAVITATION!)\n")
+
         elif args.scenario == "dma-leak":
             print("================================================================")
             print("      PENSTOCK DMA LEAK DETECTION & INVERSE TRANSIENT DEMO      ")
