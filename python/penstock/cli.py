@@ -31,6 +31,9 @@ def main():
     if args.subcommand == "solve":
         parser.exit(2, "penstock: solve is not implemented in this CLI; run --help for available commands.\n")
     
+    if args.subcommand == "demo" and args.scenario != "water-hammer" and args.surge_protection is not None:
+        demo_p.error("--surge-protection or --no-surge-protection requires --scenario water-hammer")
+
     bindings = PenstockBindings()
     runner = SimulationRunner(bindings)
     
