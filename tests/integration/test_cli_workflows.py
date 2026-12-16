@@ -27,6 +27,16 @@ class TestCLIWorkflows(unittest.TestCase):
                 headings = [line.strip() for line in result.stdout.splitlines()]
                 self.assertNotIn(omitted, headings)
 
+    def test_cli_rejects_water_hammer_only_flags_in_dma_leak_demo(self):
+        repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        base = [sys.executable, "python/penstock/cli.py", "demo", "--scenario", "dma-leak"]
+        for flag in ("--surge-protection", "--no-surge-protection"):
+            with self.subTest(flag=flag):
+                result = subprocess.run(base + [flag], cwd=repo_dir, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn("requires --scenario water-hammer", result.stderr)
+                self.assertEqual(result.stdout, "")
+
     def test_cli_solve_never_reports_success_without_solving(self):
         repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
         cmd = [sys.executable, "python/penstock/cli.py", "solve",
