@@ -1,9 +1,21 @@
 import unittest
 import subprocess
 import sys
+import tempfile
 import os
 
 class TestCLIWorkflows(unittest.TestCase):
+    def test_cli_without_command_prints_usage_outside_the_checkout(self):
+        repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        cli_file = os.path.join(repo_dir, "python", "penstock", "cli.py")
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run([sys.executable, cli_file], cwd=directory,
+                                    capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("usage:", result.stdout)
+        self.assertIn("demo", result.stdout)
+        self.assertEqual(result.stderr, "")
+
     def test_cli_demo_water_hammer(self):
         repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
         cmd = [sys.executable, "python/penstock/cli.py", "demo", "--scenario", "water-hammer"]
