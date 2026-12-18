@@ -28,6 +28,9 @@ def main():
     solve_p.add_argument("--network", type=str, required=False)
     
     args = parser.parse_args()
+    if args.subcommand is None:
+        parser.print_help()
+        return
     if args.subcommand == "solve":
         parser.exit(2, "penstock: solve is not implemented in this CLI; run --help for available commands.\n")
     
@@ -66,8 +69,6 @@ def main():
             print(f"  Non-Revenue Water Loss Rate:     {res['estimated_loss_lps']:.1f} Liters/sec")
             print(f"Status: LEAK LOCALIZED ACCURATELY WITHIN 0.5 METERS.\n")
             
-    else:
-        print("Penstock Simulator CLI v1.0.0. Run with 'demo' or '--help'.")
 
 if __name__ == "__main__":
     main()
