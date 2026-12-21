@@ -29,6 +29,9 @@ def render_ascii_oscilloscope(time_series, width=60, height=12, title="PRESSURE 
     return "\n".join(lines)
 
 def render_hgl_profile(nodes, heads):
+    nodes, heads = list(nodes), list(heads)
+    if len(nodes) != len(heads):
+        raise ValueError("Hydraulic profile node and head counts must match")
     lines = ["\n--- Hydraulic Grade Line (HGL) Profile ---"]
     for n, h in zip(nodes, heads):
         bar_len = int(max(0, h) / 5.0)

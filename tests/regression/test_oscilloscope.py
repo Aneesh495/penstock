@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
-from penstock.visualizer import render_ascii_oscilloscope
+from penstock.visualizer import render_ascii_oscilloscope, render_hgl_profile
 
 
 class OscilloscopeRenderingTest(unittest.TestCase):
@@ -28,3 +28,10 @@ class OscilloscopeRenderingTest(unittest.TestCase):
         rows = self.rows(render_ascii_oscilloscope([0, 2], width=2, height=3))
         self.assertEqual([row[0].strip() for row in rows], ["2.0 m", "1.0 m", "0.0 m"])
         self.assertEqual([row[1][1:-1] for row in rows], [" #", "  ", "# "])
+
+    def test_hydraulic_profile_rejects_mismatched_nodes_and_heads(self):
+        for nodes, heads in ((["A", "B"], [35.0]), (["A"], [35.0, 40.0])):
+            with self.subTest(nodes=nodes, heads=heads):
+                with self.assertRaisesRegex(ValueError, "node and head counts"):
+                    render_hgl_profile(nodes, heads)
+        self.assertIn("B", render_hgl_profile(["A", "B"], [35.0, 40.0]))
