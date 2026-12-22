@@ -35,3 +35,10 @@ class OscilloscopeRenderingTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "node and head counts"):
                     render_hgl_profile(nodes, heads)
         self.assertIn("B", render_hgl_profile(["A", "B"], [35.0, 40.0]))
+
+    def test_plot_rejects_invalid_canvas_size(self):
+        for width, height in ((0, 2), (2, 0), (-1, 2), (2, -1), (True, 2), (2, 1.5)):
+            with self.subTest(width=width, height=height):
+                with self.assertRaisesRegex(ValueError, "positive integer"):
+                    render_ascii_oscilloscope([1, 2], width=width, height=height)
+        self.assertEqual(render_ascii_oscilloscope([], width=2, height=2), "")
