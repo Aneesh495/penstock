@@ -1,6 +1,9 @@
 import math
 
 def render_ascii_oscilloscope(time_series, width=60, height=12, title="PRESSURE TRANSIENT WAVE"):
+    for name, size in (("width", width), ("height", height)):
+        if isinstance(size, bool) or not isinstance(size, int) or size < 1:
+            raise ValueError(f"{name} must be a positive integer")
     if not time_series:
         return ""
     min_v = min(time_series)
