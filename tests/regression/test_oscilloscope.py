@@ -36,6 +36,14 @@ class OscilloscopeRenderingTest(unittest.TestCase):
                     render_hgl_profile(nodes, heads)
         self.assertIn("B", render_hgl_profile(["A", "B"], [35.0, 40.0]))
 
+    def test_nonfinite_values_are_rejected_before_rendering(self):
+        for value in (float("nan"), float("inf"), float("-inf")):
+            for trace in ([value], [10.0, value], [value, 10.0]):
+                with self.subTest(trace=trace), self.assertRaisesRegex(ValueError, "finite"):
+                    render_ascii_oscilloscope(trace, width=2, height=2)
+            with self.assertRaisesRegex(ValueError, "finite"):
+                render_hgl_profile(["A"], [value])
+
     def test_plot_rejects_invalid_canvas_size(self):
         for width, height in ((0, 2), (2, 0), (-1, 2), (2, -1), (True, 2), (2, 1.5)):
             with self.subTest(width=width, height=height):

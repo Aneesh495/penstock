@@ -6,6 +6,8 @@ def render_ascii_oscilloscope(time_series, width=60, height=12, title="PRESSURE 
             raise ValueError(f"{name} must be a positive integer")
     if not time_series:
         return ""
+    if not all(math.isfinite(v) for v in time_series):
+        raise ValueError("Oscilloscope samples must be finite")
     min_v = min(time_series)
     max_v = max(time_series)
     span = max_v - min_v
@@ -35,6 +37,8 @@ def render_hgl_profile(nodes, heads):
     nodes, heads = list(nodes), list(heads)
     if len(nodes) != len(heads):
         raise ValueError("Hydraulic profile node and head counts must match")
+    if not all(math.isfinite(h) for h in heads):
+        raise ValueError("Hydraulic heads must be finite")
     lines = ["\n--- Hydraulic Grade Line (HGL) Profile ---"]
     for n, h in zip(nodes, heads):
         bar_len = int(max(0, h) / 5.0)
